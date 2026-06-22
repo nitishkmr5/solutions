@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+leetcode_solutions.pdf
+questions_data.json
+fonts/

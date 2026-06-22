@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode Solutions PDF Generator</title>
+    <meta name="description"
+        content="Scrape LeetCode questions and compile them with your solutions into a beautifully formatted PDF.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ─── Reset & Base ──────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-primary: #0f0f14;
+            --bg-secondary: #16161e;
+            --bg-tertiary: #1c1c27;
+            --bg-card: #1a1a25;
+            --bg-hover: #222232;
+            --bg-code: #12121a;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-active: rgba(139, 92, 246, 0.4);
+            --text-primary: #e8e8ed;
+            --text-secondary: #9898a8;
+            --text-muted: #6b6b7a;
+            --accent: #8b5cf6;
+            --accent-glow: rgba(139, 92, 246, 0.2);
+            --accent-hover: #a78bfa;
+            --green: #34d399;
+            --green-bg: rgba(52, 211, 153, 0.1);
+            --orange: #fb923c;
+            --orange-bg: rgba(251, 146, 60, 0.1);
+            --red: #f87171;
+            --red-bg: rgba(248, 113, 113, 0.1);
+            --success: #34d399;
+            --error: #f87171;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.4);
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ─── Background Gradient ───────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 20% 10%, rgba(139, 92, 246, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 80% 90%, rgba(59, 130, 246, 0.06) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ─── Layout ────────────────────────────────────────── */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* ─── Header ────────────────────────────────────────── */
+        .header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--accent-glow);
+            border: 1px solid var(--border-active);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-hover);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            background: linear-gradient(135deg, #e8e8ed 30%, var(--accent-hover));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-top: 10px;
+            font-weight: 400;
+        }
+
+        /* ─── Cards ─────────────────────────────────────────── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius);
+            padding: 28px;
+            margin-bottom: 24px;
+            transition: border-color var(--transition);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-glow);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+        }
+
+        /* ─── Input Group ───────────────────────────────────── */
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all var(--transition);
+            outline: none;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-muted);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239898a8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        select option {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        textarea {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            min-height: 280px;
+            resize: vertical;
+            tab-size: 4;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ─── Buttons ───────────────────────────────────────── */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: #0f0f14;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--red);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--red-bg);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ─── Question Preview ──────────────────────────────── */
+        .question-preview {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+        }
+
+        .question-preview.visible {
+            display: block;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .question-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .difficulty-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .difficulty-badge.easy {
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .difficulty-badge.medium {
+            background: var(--orange-bg);
+            color: var(--orange);
+        }
+
+        .difficulty-badge.hard {
+            background: var(--red-bg);
+            color: var(--red);
+        }
+
+        .tags-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            padding: 3px 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .question-content {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .question-content::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .question-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .question-content::-webkit-scrollbar-thumb {
+            background: var(--bg-hover);
+            border-radius: 3px;
+        }
+
+        .question-content pre {
+            background: var(--bg-code);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            margin: 10px 0;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .question-content p {
+            margin: 8px 0;
+        }
+
+        .question-content strong,
+        .question-content b {
+            color: var(--text-primary);
+        }
+
+        /* ─── Solution Section ──────────────────────────────── */
+        .solution-section {
+            display: none;
+            margin-top: 24px;
+        }
+
+        .solution-section.visible {
+            display: block;
+        }
+
+        .solution-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: end;
+        }
+
+        .solution-controls .input-wrapper {
+            flex: 0 0 200px;
+        }
+
+        .solution-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        /* ─── Questions List ────────────────────────────────── */
+        .questions-list {
+            margin-top: 8px;
+        }
+
+        .question-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+            transition: all var(--transition);
+        }
+
+        .question-item:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            background: var(--bg-hover);
+        }
+
+        .question-item .q-number {
+            font-weight: 700;
+            color: var(--accent-hover);
+            margin-right: 12px;
+            font-size: 15px;
+            min-width: 45px;
+        }
+
+        .question-item .q-title {
+            flex: 1;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .question-item .q-lang {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--bg-tertiary);
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin: 0 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* ─── Toast ─────────────────────────────────────────── */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease-out;
+            max-width: 380px;
+            border: 1px solid;
+        }
+
+        .toast.success {
+            background: rgba(52, 211, 153, 0.1);
+            border-color: rgba(52, 211, 153, 0.2);
+            color: var(--green);
+        }
+
+        .toast.error {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: rgba(248, 113, 113, 0.2);
+            color: var(--red);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* ─── Download Bar ──────────────────────────────────── */
+        .download-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px 24px;
+            background: rgba(22, 22, 30, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-subtle);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            z-index: 100;
+        }
+
+        .download-bar.visible {
+            display: flex;
+        }
+
+        .download-bar .count {
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .download-bar .count span {
+            color: var(--accent-hover);
+            font-weight: 700;
+        }
+
+        /* ─── Responsive ────────────────────────────────────── */
+        @media (max-width: 640px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .app-container {
+                padding: 24px 16px 80px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .solution-controls {
+                flex-direction: column;
+            }
+
+            .solution-controls .input-wrapper {
+                flex: 1;
+            }
+
+            .question-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-badge">⚡ PDF Generator</div>
+            <h1>LeetCode Solutions</h1>
+            <p>Scrape questions, paste your solutions, build one beautiful PDF.</p>
+        </header>
+
+        <!-- Step 1: Scrape -->
+        <div class="card" id="scrape-card">
+            <div class="card-title">
+                <div class="icon">🔗</div>
+                Fetch Question
+            </div>
+            <div class="input-row">
+                <div class="input-wrapper">
+                    <input type="text" id="url-input" placeholder="https://leetcode.com/problems/two-sum/" />
+                </div>
+                <button class="btn btn-primary" id="scrape-btn" onclick="scrapeQuestion()">
+                    <span id="scrape-btn-text">Fetch</span>
+                </button>
+            </div>
+
+            <!-- Question Preview -->
+            <div class="question-preview" id="question-preview">
+                <div class="question-header">
+                    <span class="question-title" id="q-title"></span>
+                    <span class="difficulty-badge" id="q-difficulty"></span>
+                </div>
+                <div class="tags-row" id="q-tags"></div>
+                <div class="question-content" id="q-content"></div>
+            </div>
+        </div>
+
+        <!-- Step 2: Solution -->
+        <div class="solution-section" id="solution-section">
+            <div class="card">
+                <div class="card-title">
+                    <div class="icon">💻</div>
+                    Your Solution
+                </div>
+                <div class="solution-controls">
+                    <div class="input-wrapper">
+                        <label for="lang-select">Language</label>
+                        <select id="lang-select">
+                            <option value="python">Python</option>
+                            <option value="cpp">C++</option>
+                            <option value="java">Java</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="c">C</option>
+                            <option value="csharp">C#</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="swift">Swift</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea id="solution-input" placeholder="Paste your solution code here..."></textarea>
+                <div class="solution-actions">
+                    <button class="btn btn-success" id="add-btn" onclick="addQuestion()">
+                        <span id="add-btn-text">Add to PDF</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetForm()">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Questions List -->
+        <div class="card" id="list-card">
+            <div class="card-title">
+                <div class="icon">📄</div>
+                Saved Questions
+            </div>
+            <div class="questions-list" id="questions-list">
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <p>No questions added yet. Fetch a question to get started!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Bar -->
+    <div class="download-bar" id="download-bar">
+        <div class="count"><span id="total-count">0</span> questions in PDF</div>
+        <button class="btn btn-primary" onclick="downloadPdf()">⬇ Download PDF</button>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // ─── Config ─────────────────────────────────────────
+        // Relative URLs work when served by Flask (locally or on Render).
+        // Only use absolute localhost URL when opening via VS Code Live Server.
+        const DEV_PORTS = ['5500', '5501', '3000'];
+        const API_BASE = DEV_PORTS.includes(location.port) ? 'http://127.0.0.1:5000' : '';
+
+        // ─── State ──────────────────────────────────────────
+        let currentQuestion = null;
+
+        // ─── Toast ──────────────────────────────────────────
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-in forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ─── Scrape ─────────────────────────────────────────
+        async function scrapeQuestion() {
+            const url = document.getElementById('url-input').value.trim();
+            if (!url) { showToast('Please enter a LeetCode URL', 'error'); return; }
+
+            const btn = document.getElementById('scrape-btn');
+            const btnText = document.getElementById('scrape-btn-text');
+            btn.disabled = true;
+            btnText.innerHTML = '<div class="spinner"></div> Fetching...';
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/scrape`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url }),
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) throw new Error(data.error || 'Failed to fetch question');
+
+                currentQuestion = data.question;
+                displayQuestion(data.question);
+                showToast(`Fetched: ${data.question.title}`);
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Fetch';
+            }
+        }
+
+        function displayQuestion(q) {
+            document.getElementById('q-title').textContent = `${q.id}. ${q.title}`;
+
+            const diffEl = document.getElementById('q-difficulty');
+            diffEl.textContent = q.difficulty;
+            diffEl.className = `difficulty-badge ${q.difficulty.toLowerCase()}`;
+
+            const tagsEl = document.getElementById('q-tags');
+            tagsEl.innerHTML = (q.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+
+            document.getElementById('q-content').innerHTML = q.content_html || '<p>No description available.</p>';
+            document.getElementById('question-preview').classList.add('visible');
+            document.getElementById('solution-section').classList.add('visible');
+
+            // Smooth scroll to solution
+            setTimeout(() => {
+                document.getElementById('solution-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+        }
+
+        // ─── Add Question ───────────────────────────────────
+        async function addQuestion() {
+            if (!currentQuestion) { showToast('Fetch a question first', 'error'); return; }
+
+            const solution = document.getElementById('solution-input').value.trim();
+            if (!solution) { showToast('Please paste your solution code', 'error'); return; }
+
+            const language = document.getElementById('lang-select').value;
+            const btn = document.getElementById('add-btn');
+            const btnText = document.getElementById('add-btn-text');
+            btn.disabled = true;
+            btnText.innerHTML = '<div class="spinner"></div> Adding...';
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/add`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: currentQuestion,
+                        solution,
+                        language,
+                    }),
+                });
+                const data = await resp.json();
+
+                if (!resp.ok) throw new Error(data.error || 'Failed to add question');
+
+                showToast(data.message);
+                resetForm();
+                loadQuestions();
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Add to PDF';
+            }
+        }
+
+        // ─── Load Questions List ────────────────────────────
+        async function loadQuestions() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/questions`);
+                const data = await resp.json();
+
+                const listEl = document.getElementById('questions-list');
+                const dlBar = document.getElementById('download-bar');
+                const countEl = document.getElementById('total-count');
+
+                if (data.total === 0) {
+                    listEl.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📝</div>
+                            <p>No questions added yet. Fetch a question to get started!</p>
+                        </div>`;
+                    dlBar.classList.remove('visible');
+                    return;
+                }
+
+                countEl.textContent = data.total;
+                dlBar.classList.add('visible');
+
+                listEl.innerHTML = data.questions.map(q => `
+                    <div class="question-item">
+                        <span class="q-number">#${q.id}</span>
+                        <span class="q-title">${q.title}</span>
+                        <span class="difficulty-badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span>
+                        <span class="q-lang">${q.language}</span>
+                        <button class="btn btn-danger" onclick="deleteQuestion('${q.slug}')">✕</button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load questions', err);
+            }
+        }
+
+        // ─── Delete ─────────────────────────────────────────
+        async function deleteQuestion(slug) {
+            if (!confirm('Remove this question from the PDF?')) return;
+
+            try {
+                const resp = await fetch(`${API_BASE}/api/delete/${slug}`, { method: 'DELETE' });
+                const data = await resp.json();
+                if (!resp.ok) throw new Error(data.error);
+                showToast('Question removed');
+                loadQuestions();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ─── Download ───────────────────────────────────────
+        function downloadPdf() {
+            window.open(`${API_BASE}/api/download`, '_blank');
+        }
+
+        // ─── Reset ──────────────────────────────────────────
+        function resetForm() {
+            currentQuestion = null;
+            document.getElementById('url-input').value = '';
+            document.getElementById('solution-input').value = '';
+            document.getElementById('question-preview').classList.remove('visible');
+            document.getElementById('solution-section').classList.remove('visible');
+        }
+
+        // ─── Tab key support in textarea ────────────────────
+        document.getElementById('solution-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.substring(0, start) + '    ' + this.value.substring(end);
+                this.selectionStart = this.selectionEnd = start + 4;
+            }
+        });
+
+        // ─── Enter key triggers fetch ───────────────────────
+        document.getElementById('url-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') scrapeQuestion();
+        });
+
+        // ─── Init ───────────────────────────────────────────
+        loadQuestions();
+    </script>
+</body>
+
+</html>

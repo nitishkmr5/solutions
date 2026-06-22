@@ -1,0 +1,6 @@
+flask==3.1.1
+requests==2.32.3
+fpdf2==2.8.3
+beautifulsoup4==4.13.4
+Pygments==2.19.1
+gunicorn==23.0.0
